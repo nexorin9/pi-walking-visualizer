@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pi Walking Visualizer - 演示</title>
+    <link rel="stylesheet" href="styles/main.css">
+    <style>
+        .demo-page {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 1rem;
+        }
+
+        .demo-page header {
+            margin-bottom: 2rem;
+        }
+
+        .demo-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1rem;
+        }
+
+        .demo-card {
+            background-color: var(--panel-bg);
+            border-radius: 8px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: var(--shadow);
+        }
+
+        .demo-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+        }
+
+        .demo-card canvas {
+            width: 100%;
+            height: 300px;
+            background-color: var(--background-color);
+        }
+
+        .demo-card-content {
+            padding: 1rem;
+        }
+
+        .demo-card h3 {
+            font-size: 1rem;
+            margin-bottom: 0.3rem;
+            color: var(--text-color);
+        }
+
+        .demo-card p {
+            font-size: 0.85rem;
+            color: var(--secondary-color);
+            margin-bottom: 0.8rem;
+            line-height: 1.5;
+        }
+
+        .demo-card-actions {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: auto;
+        }
+
+        .demo-card button {
+            flex: 1;
+            padding: 0.4rem;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            background: var(--background-color);
+            cursor: pointer;
+            font-size: 0.75rem;
+            transition: all 0.2s;
+            color: var(--text-color);
+        }
+
+        .demo-card button:hover {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+
+        .demo-card button.primary {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+        }
+
+        .demo-card button.primary:hover {
+            background-color: #2980b9;
+        }
+
+        /* Presets Section */
+        .presets-section {
+            background-color: var(--panel-bg);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-top: 2rem;
+            box-shadow: var(--shadow);
+        }
+
+        .presets-section h2 {
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+            color: var(--text-color);
+        }
+
+        .presets-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 0.5rem;
+        }
+
+        .presets-grid button {
+            padding: 0.6rem 0.8rem;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            background: var(--background-color);
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: all 0.2s;
+            color: var(--text-color);
+        }
+
+        .presets-grid button:hover {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+
+        .demo-header {
+            text-align: center;
+            padding: 2rem 1rem;
+            background: linear-gradient(135deg, var(--secondary-color), var(--primary-color));
+            color: white;
+            margin: -1rem -1rem 1rem -1rem;
+        }
+
+        .demo-header h1 {
+            margin-bottom: 0.5rem;
+        }
+
+        .demo-header p {
+            opacity: 0.9;
+            font-size: 0.95rem;
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <div class="demo-header">
+            <h1>📐 Pi Walking Visualizer - 演示 Gallery</h1>
+            <p>点击下方卡牌查看不同数学常数和映射算法生成的路径图案</p>
+        </div>
+
+        <div class="demo-page">
+            <!-- Preset Selector -->
+            <div class="presets-section">
+                <h2>快速加载预设</h2>
+                <div class="presets-grid" id="presets-grid">
+                    <!-- Preset buttons will be generated here -->
+                </div>
+            </div>
+
+            <!-- Demo Grid -->
+            <div class="demo-grid" id="demo-grid">
+                <!-- Demo cards will be generated here -->
+            </div>
+
+            <!-- Main Canvas for Quick View -->
+            <div class="presets-section" style="margin-top: 2rem;">
+                <h2>快速预览</h2>
+                <div class="canvas-wrapper" style="height: 400px; margin-top: 1rem;">
+                    <canvas id="main-canvas"></canvas>
+                </div>
+                <div style="margin-top: 1rem; display: flex; gap: 1rem; flex-wrap: wrap;">
+                    <button id="play-all-btn" class="primary">自动播放所有演示</button>
+                    <button id="stop-play-btn">停止播放</button>
+                    <button id="export-all-btn">导出 PNG</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module" src="src/app.js"></script>
+    <script type="module">
+        import { getConstantDigits } from './src/constants.js';
+        import { createMapper } from './src/mapper.js';
+        import { Walker } from './src/walker.js';
+        import { Renderer } from './src/renderer.js';
+
+        // Demo configurations
+        const demoConfigs = [
+            { id: 'pi-fixed', name: 'π - 固定角度', constant: 'pi', mapper: 'fixed', steps: 1000, color: '#3498db' },
+            { id: 'e-sector', name: 'e - 扇形映射', constant: 'e', mapper: 'sector', steps: 1500, color: '#e74c3c' },
+            { id: 'sqrt2-circular', name: '√2 - 圆周映射', constant: 'sqrt2', mapper: 'circular', steps: 1200, color: '#9b59b6' },
+            { id: 'phi-wilson', name: 'φ - Wilson映射', constant: 'phi', mapper: 'wilson', steps: 1000, color: '#f39c12' },
+            { id: 'pi-random', name: 'π - 随机映射', constant: 'pi', mapper: 'random', steps: 2000, color: '#1abc9c' },
+            { id: 'e-natural', name: 'e - 自然映射', constant: 'e', mapper: 'natural', steps: 1500, color: '#34495e' },
+            { id: 'sqrt2-fixed', name: '√2 - 固定角度', constant: 'sqrt2', mapper: 'fixed', steps: 800, color: '#e67e22' },
+            { id: 'phi-sector', name: 'φ - 扇形映射', constant: 'phi', mapper: 'sector', steps: 1200, color: '#2ecc71' },
+            { id: 'pi-circular', name: 'π - 圆周映射', constant: 'pi', mapper: 'circular', steps: 1000, color: '#16a085' },
+            { id: 'e-wilson', name: 'e - Wilson映射', constant: 'e', mapper: 'wilson', steps: 1200, color: '#8e44ad' },
+            { id: 'sqrt2-random', name: '√2 - 随机映射', constant: 'sqrt2', mapper: 'random', steps: 1500, color: '#d35400' },
+            { id: 'phi-natural', name: 'φ - 自然映射', constant: 'phi', mapper: 'natural', steps: 1000, color: '#7f8c8d' },
+        ];
+
+        // DOM Elements
+        const demoGrid = document.getElementById('demo-grid');
+        const presetsGrid = document.getElementById('presets-grid');
+        const mainCanvas = document.getElementById('main-canvas');
+        const playAllBtn = document.getElementById('play-all-btn');
+        const stopPlayBtn = document.getElementById('stop-play-btn');
+        const exportAllBtn = document.getElementById('export-all-btn');
+
+        // Renderer instance
+        const renderer = new Renderer(mainCanvas, {
+            stepSize: 2,
+            showStartPoint: true,
+        });
+
+        // Load demo data
+        async function loadDemoData() {
+            const grid = document.getElementById('demo-grid');
+            const fragments = [];
+            const presets = [];
+
+            for (const config of demoConfigs) {
+                // Create demo card HTML
+                const card = `
+                    <div class="demo-card" data-demo="${config.id}">
+                        <canvas id="canvas-${config.id}"></canvas>
+                        <div class="demo-card-content">
+                            <h3>${config.name}</h3>
+                            <p>${config.steps} 步 | ${config.constant} | ${config.mapper}</p>
+                            <div class="demo-card-actions">
+                                <button class="load-demo-btn" data-id="${config.id}">加载</button>
+                                <button class="export-demo-btn" data-id="${config.id}">导出</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                fragments.push(card);
+
+                // Create preset button
+                presets.push(`
+                    <button class="preset-btn" data-id="${config.id}">
+                        ${config.name}
+                    </button>
+                `);
+            }
+
+            grid.innerHTML = fragments.join('');
+            presetsGrid.innerHTML = presets.join('');
+
+            // Add event listeners for preset buttons
+            presetsGrid.querySelectorAll('.preset-btn').forEach(btn => {
+                btn.addEventListener('click', async () => {
+                    const id = btn.dataset.id;
+                    const config = demoConfigs.find(d => d.id === id);
+                    if (config) {
+                        await loadAndDraw(config);
+                    }
+                });
+            });
+
+            // Add event listeners for load buttons
+            grid.querySelectorAll('.load-demo-btn').forEach(btn => {
+                btn.addEventListener('click', async () => {
+                    const id = btn.dataset.id;
+                    const config = demoConfigs.find(d => d.id === id);
+                    if (config) {
+                        await loadAndDraw(config);
+                    }
+                });
+            });
+
+            // Add event listeners for export buttons
+            grid.querySelectorAll('.export-demo-btn').forEach(btn => {
+                btn.addEventListener('click', async () => {
+                    const id = btn.dataset.id;
+                    const config = demoConfigs.find(d => d.id === id);
+                    if (config) {
+                        const path = await calculatePath(config);
+                        renderer.exportToPNG(path, `${config.id}-path`);
+                    }
+                });
+            });
+
+            // Generate small previews for each demo card
+            setTimeout(() => {
+                demoConfigs.forEach(config => {
+                    const canvas = document.getElementById(`canvas-${config.id}`);
+                    if (canvas) {
+                        const demoRenderer = new Renderer(canvas, {
+                            stepSize: 1.5,
+                            showStartPoint: false,
+                            lineColor: config.color,
+                        });
+                        demoRenderer.canvas.width = 400;
+                        demoRenderer.canvas.height = 300;
+                        calculatePath(config).then(path => {
+                            demoRenderer.drawPath(path, { color: config.color });
+                        });
+                    }
+                });
+            }, 100);
+        }
+
+        // Load and draw a demo
+        async function loadAndDraw(config) {
+            // Set theme
+            const root = document.documentElement;
+            root.style.setProperty('--primary-color', config.color);
+
+            // Load data
+            const digits = getConstantDigits(config.constant, config.steps);
+            const mapper = createMapper(config.mapper);
+
+            // Calculate path
+            const walker = new Walker({
+                mapper: mapper,
+                digits: digits,
+                startPosition: { x: 0, y: 0 },
+                startAngle: 0,
+                stepSize: 2,
+            });
+
+            const path = walker.walk(config.steps);
+
+            // Draw on main canvas
+            renderer.drawPath(path, {
+                color: config.color,
+                backgroundColor: getComputedStyle(document.body).getPropertyValue('--background-color'),
+            });
+
+            // Update stats
+            document.getElementById('stat-length').textContent = (path.length - 1).toFixed(0);
+            document.getElementById('stat-distance').textContent = walker.getDistanceFromOrigin().toFixed(1);
+            document.getElementById('stat-current').textContent = config.constant;
+            document.getElementById('stat-avg-turn').textContent = 'N/A';
+        }
+
+        // Calculate path
+        async function calculatePath(config) {
+            const digits = getConstantDigits(config.constant, config.steps);
+            const mapper = createMapper(config.mapper);
+
+            const walker = new Walker({
+                mapper: mapper,
+                digits: digits,
+                startPosition: { x: 0, y: 0 },
+                startAngle: 0,
+                stepSize: 2,
+            });
+
+            return walker.walk(config.steps);
+        }
+
+        // Auto-play
+        let autoPlayInterval = null;
+        let autoPlayIndex = 0;
+
+        async function startAutoPlay() {
+            if (autoPlayInterval) return;
+
+            async function playStep() {
+                if (autoPlayIndex >= demoConfigs.length) {
+                    autoPlayIndex = 0;
+                }
+
+                const config = demoConfigs[autoPlayIndex];
+                await loadAndDraw(config);
+                autoPlayIndex++;
+
+                // Play sound effect (optional)
+                // playPing();
+            }
+
+            await playStep();
+            autoPlayInterval = setInterval(playStep, 3000);
+        }
+
+        function stopAutoPlay() {
+            if (autoPlayInterval) {
+                clearInterval(autoPlayInterval);
+                autoPlayInterval = null;
+            }
+        }
+
+        // Export all
+        async function exportAll() {
+            let count = 0;
+            for (const config of demoConfigs) {
+                const path = await calculatePath(config);
+                renderer.exportToPNG(path, `${config.id}-path`);
+                count++;
+            }
+            alert(`已导出 ${count} 个图案为 PNG`);
+        }
+
+        // Event listeners
+        playAllBtn.addEventListener('click', async () => {
+            await startAutoPlay();
+            playAllBtn.disabled = true;
+            stopPlayBtn.disabled = false;
+        });
+
+        stopPlayBtn.addEventListener('click', () => {
+            stopAutoPlay();
+            playAllBtn.disabled = false;
+            stopPlayBtn.disabled = true;
+        });
+
+        exportAllBtn.addEventListener('click', () => {
+            exportAll();
+        });
+
+        // Initialize
+        window.addEventListener('DOMContentLoaded', () => {
+            loadDemoData();
+        });
+    </script>
+</body>
+</html>

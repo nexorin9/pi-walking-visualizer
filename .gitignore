@@ -1,0 +1,52 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+build/
+*.js.map
+*.d.ts
+
+# Environment variables
+.env
+.env.local
+.env.*.local
+
+# Data and logs
+data/*.json
+data/*.log
+logs/
+
+# Cache
+__pycache__/
+*.cache
+.cache/
+
+# IDE and editor files
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Testing outputs
+coverage/
+.nyc_output/
+
+# Build artifacts
+*.bak
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Runtime data
+tmp/
+temp/
+logs
+
+# Score.json (round metadata)
+score.json
+
+# Generated files
+*.generated.js

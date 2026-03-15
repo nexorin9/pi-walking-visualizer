@@ -1,0 +1,75 @@
+/* Dark Theme Additional Styles */
+/* This file contains additional dark theme customizations beyond CSS variables */
+
+/* Canvas wrapper for dark theme */
+[data-theme='dark'] .canvas-wrapper {
+  background-color: var(--canvas-bg);
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+}
+
+/* Loading spinner for dark theme */
+[data-theme='dark'] .loading {
+  background-color: rgba(26, 26, 46, 0.9);
+}
+
+[data-theme='dark'] .loading-spinner {
+  border-color: var(--panel-border);
+  border-top-color: var(--accent-blue);
+}
+
+[data-theme='dark'] .loading-text {
+  color: var(--text-primary);
+}
+
+/* Help button dark theme */
+[data-theme='dark'] .help-btn {
+  background-color: var(--accent-blue);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.4);
+}
+
+[data-theme='dark'] .help-btn:hover {
+  background-color: var(--accent-red);
+}
+
+/* Dark theme distribution bar colors */
+[data-theme='dark'] .histogram-bar {
+  background-color: var(--dist-bar);
+}
+
+[data-theme='dark'] .histogram-bar:hover {
+  background-color: var(--dist-bar-accent);
+}
+
+[data-theme='dark'] .angle-histogram .histogram-bar {
+  background-color: var(--accent-purple);
+  opacity: 0.8;
+}
+
+[data-theme='dark'] .angle-histogram .histogram-bar:hover {
+  opacity: 1;
+}
+
+/* Modal content for dark theme */
+[data-theme='dark'] .modal-content {
+  background-color: var(--panel-bg);
+}
+
+[data-theme='dark'] .modal-content h2 {
+  color: var(--text-primary);
+}
+
+[data-theme='dark'] .modal-content h3 {
+  color: var(--accent-blue);
+}
+
+[data-theme='dark'] .modal-content li {
+  color: var(--text-primary);
+}
+
+[data-theme='dark'] .modal-content p {
+  color: var(--text-secondary);
+}
+
+[data-theme='dark'] .close-btn {
+  color: var(--text-primary);
+}

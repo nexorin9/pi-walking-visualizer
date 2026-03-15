@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#1a1a2e">
+    <title>Pi Walking Visualizer</title>
+    <link rel="stylesheet" href="styles/main.css">
+    <link rel="apple-touch-icon" href="buymeacoffee.png">
+    <link rel="manifest" href="manifest.json">
+</head>
+<body class="touch-optimization">
+    <div id="app">
+        <header>
+            <h1>📐 Pi Walking Visualizer</h1>
+            <p>数学常数路径可视化工具</p>
+        </header>
+
+        <div class="main-container">
+            <!-- 控制面板 -->
+            <aside class="control-panel">
+                <div class="control-group">
+                    <label for="constant-select">数学常数</label>
+                    <select id="constant-select">
+                        <option value="pi">π (圆周率)</option>
+                        <option value="e">e (自然常数)</option>
+                        <option value="sqrt2">√2 (根号2)</option>
+                        <option value="phi">φ (黄金分割)</option>
+                    </select>
+                </div>
+
+                <div class="control-group">
+                    <label for="constant2-select">数学常数 2</label>
+                    <select id="constant2-select">
+                        <option value="pi">π (圆周率)</option>
+                        <option value="e">e (自然常数)</option>
+                        <option value="sqrt2">√2 (根号2)</option>
+                        <option value="phi">φ (黄金分割)</option>
+                    </select>
+                </div>
+
+                <div class="control-group">
+                    <label for="mapper-select">映射算法</label>
+                    <select id="mapper-select">
+                        <option value="fixed">FixedAngle (固定角度)</option>
+                        <option value="sector">Sector (扇形映射)</option>
+                        <option value="random">Random (随机映射)</option>
+                        <option value="circular">Circular (圆周映射)</option>
+                    </select>
+                </div>
+
+                <div class="control-group">
+                    <label for="mapper2-select">映射算法 2</label>
+                    <select id="mapper2-select">
+                        <option value="fixed">FixedAngle (固定角度)</option>
+                        <option value="sector">Sector (扇形映射)</option>
+                        <option value="random">Random (随机映射)</option>
+                        <option value="circular">Circular (圆周映射)</option>
+                    </select>
+                </div>
+
+                <div class="control-group">
+                    <label for="step-slider">
+                        步数: <span id="step-value">1000</span>
+                    </label>
+                    <input type="range" id="step-slider" min="100" max="10000" value="1000" step="100">
+                </div>
+
+                <div class="control-group">
+                    <label for="step2-slider">
+                        步数 2: <span id="step2-value">1000</span>
+                    </label>
+                    <input type="range" id="step2-slider" min="100" max="10000" value="1000" step="100">
+                </div>
+
+                <div class="control-group">
+                    <label for="speed-slider">
+                        速度: <span id="speed-value">50</span>
+                    </label>
+                    <input type="range" id="speed-slider" min="1" max="200" value="50">
+                </div>
+
+                <div class="control-group">
+                    <label for="speed2-slider">
+                        速度 2: <span id="speed2-value">50</span>
+                    </label>
+                    <input type="range" id="speed2-slider" min="1" max="200" value="50">
+                </div>
+
+                <div class="control-group">
+                    <label for="color-picker">路径颜色 1</label>
+                    <input type="color" id="color-picker" value="#3498db">
+                </div>
+
+                <div class="control-group">
+                    <label for="color2-picker">路径颜色 2</label>
+                    <input type="color" id="color2-picker" value="#e74c3c">
+                </div>
+
+                <div class="control-group">
+                    <label for="bg-color-picker">背景颜色</label>
+                    <input type="color" id="bg-color-picker" value="#ffffff">
+                </div>
+
+                <div class="control-buttons">
+                    <button id="generate-btn">生成路径</button>
+                    <button id="generate-compare-btn">生成比较</button>
+                    <button id="pause-btn" disabled>暂停</button>
+                    <button id="reset-btn">重置</button>
+                </div>
+
+                <div class="control-group">
+                    <label for="theme-select">主题</label>
+                    <select id="theme-select">
+                        <option value="light">浅色</option>
+                        <option value="dark">暗色</option>
+                    </select>
+                </div>
+
+                <div class="history-buttons">
+                    <button id="undo-btn" disabled title="撤销 (Ctrl+Z)">撤销</button>
+                    <button id="redo-btn" disabled title="重做 (Ctrl+Y)">重做</button>
+                </div>
+
+                <div class="config-buttons">
+                    <button id="save-config-btn" title="保存当前配置到浏览器">保存配置</button>
+                    <button id="load-config-btn" title="从浏览器加载配置">加载配置</button>
+                    <button id="export-config-btn" title="导出配置为 JSON 文件">导出配置</button>
+                    <button id="import-config-btn" title="从 JSON 文件导入配置">导入配置</button>
+                    <button id="reset-config-btn" title="恢复默认配置">重置配置</button>
+                </div>
+
+                <div class="control-group">
+                    <label>
+                        <input type="checkbox" id="compare-mode-checkbox" checked>
+                        启用比较模式
+                    </label>
+                    <label>
+                        <input type="checkbox" id="sync-view-checkbox">
+                        同步视图
+                    </label>
+                </div>
+
+                <div class="control-group">
+                    <label for="comparison-mode">比较模式</label>
+                    <select id="comparison-mode">
+                        <option value="single">单视图</option>
+                        <option value="side-by-side">并排视图</option>
+                        <option value="overlay">叠加视图</option>
+                    </select>
+                </div>
+
+                <div class="export-buttons">
+                    <button id="export-png-btn">导出 PNG</button>
+                    <div class="export-buttons-sub">
+                        <button id="export-svg-btn">导出 SVG</button>
+                        <button id="export-svg-chunked-btn" title="将长路径分成多个 SVG 文件">分块 SVG</button>
+                        <button id="export-svg-animated-btn" title="导出带动画的 SVG">动画 SVG</button>
+                    </div>
+                    <button id="export-json-btn">导出 JSON</button>
+                </div>
+
+                <div class="control-group">
+                    <label>
+                        <input type="checkbox" id="compress-svg-checkbox" checked>
+                        压缩 SVG (减小文件大小)
+                    </label>
+                </div>
+
+                <div class="control-group">
+                    <label for="svg-chunk-size">
+                        分块大小: <span id="svg-chunk-size-value">5000</span>
+                    </label>
+                    <input type="range" id="svg-chunk-size" min="1000" max="20000" value="5000" step="1000">
+                </div>
+
+                <div class="control-group">
+                    <label>
+                        <input type="checkbox" id="use-svg2-checkbox" checked>
+                        使用 SVG 2.0 (添加元数据)
+                    </label>
+                </div>
+
+                <div class="control-group">
+                    <h4>📊 性能监控</h4>
+                    <div class="performance-panel">
+                        <div class="perf-row">
+                            <span class="perf-label">FPS:</span>
+                            <span class="perf-value" id="perf-fps">60</span>
+                            <span class="perf-status" id="perf-fps-status">-</span>
+                        </div>
+                        <div class="perf-row">
+                            <span class="perf-label">平均 FPS:</span>
+                            <span class="perf-value" id="perf-fps-avg">60</span>
+                        </div>
+                        <div class="perf-row">
+                            <span class="perf-label">内存使用:</span>
+                            <span class="perf-value" id="perf-memory">-</span>
+                        </div>
+                        <div class="perf-row">
+                            <span class="perf-label">渲染时间:</span>
+                            <span class="perf-value" id="perf-render-time">-</span>
+                        </div>
+                        <div class="perf-row">
+                            <span class="perf-label">优化建议:</span>
+                            <span class="perf-value perf-critical" id="perf-recommendation">-</span>
+                        </div>
+                        <div class="perf-stats">
+                            <div class="perf-stat-item">
+                                <span>最小 FPS:</span>
+                                <span class="perf-value" id="perf-fps-min">-</span>
+                            </div>
+                            <div class="perf-stat-item">
+                                <span>最大 FPS:</span>
+                                <span class="perf-value" id="perf-fps-max">-</span>
+                            </div>
+                            <div class="perf-stat-item">
+                                <span>渲染次数:</span>
+                                <span class="perf-value" id="perf-render-count">-</span>
+                            </div>
+                        </div>
+                        <div class="perf-actions">
+                            <button id="perf-export-btn" title="导出性能报告">导出报告</button>
+                            <button id="perf-reset-btn" title="重置性能数据">重置</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <label>
+                        <input type="checkbox" id="compress-json-checkbox">
+                        压缩 JSON (减小文件大小)
+                    </label>
+                </div>
+
+                <div class="zoom-controls">
+                    <button id="zoom-reset-btn" title="重置缩放和视图">重置视图</button>
+                </div>
+
+                <div class="replay-buttons">
+                    <input type="file" id="path-file-input" accept=".json,application/json" style="display: none;">
+                    <button id="load-path-btn" title="加载路径 JSON 文件">加载路径</button>
+                    <button id="export-replay-btn" title="导出当前路径为 JSON">导出路径</button>
+                </div>
+
+                <div class="replay-controls" style="display: none;">
+                    <h4>重放控制</h4>
+                    <div class="replay-slider-group">
+                        <label for="replaySpeed-slider">
+                            重放速度: <span id="replay-speed-value">50</span>
+                        </label>
+                        <input type="range" id="replaySpeed-slider" min="1" max="100" value="50">
+                    </div>
+                    <div class="replay-slider-group">
+                        <label for="replayStep-slider">
+                            当前步数: <span id="replay-step-value">0</span> / <span id="replay-total-value">0</span>
+                        </label>
+                        <input type="range" id="replayStep-slider" min="0" max="1000" value="0" step="1">
+                    </div>
+                    <div class="replay-action-buttons">
+                        <button id="replay-pause-btn" disabled>暂停</button>
+                        <button id="replay-resume-btn" disabled>继续</button>
+                        <button id="replay-single-step-btn" disabled title="单步前进">单步</button>
+                        <button id="replay-stop-btn" disabled>停止</button>
+                        <button id="replay-reset-btn" disabled>重置</button>
+                    </div>
+                    <div class="replay-info">
+                        <span>重放进度: <span id="replay-progress">0%</span></span>
+                    </div>
+                </div>
+
+                <div class="audio-controls">
+                    <h4>音效设置</h4>
+                    <div class="control-group">
+                        <label for="audio-enable-checkbox">
+                            <input type="checkbox" id="audio-enable-checkbox">
+                            启用音效
+                        </label>
+                    </div>
+                    <div class="control-group">
+                        <label for="waveform-select">
+                            波形: <span id="waveform-value">sine</span>
+                        </label>
+                        <select id="waveform-select">
+                            <option value="sine">Sine (正弦波)</option>
+                            <option value="square">Square (方波)</option>
+                            <option value="triangle">Triangle (三角波)</option>
+                            <option value="sawtooth">Sawtooth (锯齿波)</option>
+                        </select>
+                    </div>
+                    <div class="control-group">
+                        <label for="base-frequency-slider">
+                            基频 (Hz): <span id="base-frequency-value">220</span>
+                        </label>
+                        <input type="range" id="base-frequency-slider" min="100" max="880" value="220" step="10">
+                    </div>
+                    <div class="control-group">
+                        <label for="frequency-range-slider">
+                            频率范围: <span id="frequency-range-value">880</span>
+                        </label>
+                        <input type="range" id="frequency-range-slider" min="100" max="2000" value="880" step="50">
+                    </div>
+                    <div class="control-group">
+                        <label for="note-duration-slider">
+                            音符时长: <span id="note-duration-value">0.15</span>s
+                        </label>
+                        <input type="range" id="note-duration-slider" min="0.05" max="1.0" value="0.15" step="0.05">
+                    </div>
+                    <div class="control-group">
+                        <label for="volume-slider">
+                            音量: <span id="volume-value">30</span>%
+                        </label>
+                        <input type="range" id="volume-slider" min="0" max="100" value="30" step="5">
+                    </div>
+                    <div class="control-group">
+                        <label for="tempo-slider">
+                            速度 (BPM): <span id="tempo-value">120</span>
+                        </label>
+                        <input type="range" id="tempo-slider" min="30" max="300" value="120" step="10">
+                    </div>
+                    <div class="audio-buttons">
+                        <button id="generate-sound-btn">生成音效</button>
+                        <button id="play-sound-btn" disabled>播放</button>
+                        <button id="pause-sound-btn" disabled>暂停</button>
+                        <button id="stop-sound-btn" disabled>停止</button>
+                    </div>
+                    <div class="export-audio-buttons">
+                        <button id="export-audio-btn">导出 WAV</button>
+                    </div>
+                    <div class="audio-info">
+                        <span>音效长度: <span id="audio-duration">-</span>s</span>
+                        <span>数字数量: <span id="audio-digit-count">-</span></span>
+                    </div>
+                </div>
+
+                <!-- Animation Effects Section -->
+                <div class="animation-effects-section">
+                    <h4>🎨 动画特效</h4>
+                    <div class="control-group">
+                        <label>
+                            <input type="checkbox" id="fadeout-enable-checkbox">
+                            <span>路径渐隐</span>
+                        </label>
+                    </div>
+                    <div class="control-group fadeout-options" id="fadeout-options" style="display: none; padding-left: 15px;">
+                        <label for="fadeout-trail-slider">
+                            拖尾长度: <span id="fadeout-trail-value">20</span>
+                        </label>
+                        <input type="range" id="fadeout-trail-slider" min="5" max="50" value="20" step="1">
+                        <label for="fadeout-fade-slider">
+                            淡出速度: <span id="fadeout-fade-value">0.1</span>
+                        </label>
+                        <input type="range" id="fadeout-fade-slider" min="0.02" max="0.5" value="0.1" step="0.01">
+                    </div>
+
+                    <div class="control-group">
+                        <label>
+                            <input type="checkbox" id="particle-enable-checkbox">
+                            <span>粒子轨迹</span>
+                        </label>
+                    </div>
+                    <div class="control-group particle-options" id="particle-options" style="display: none; padding-left: 15px;">
+                        <label for="particle-count-slider">
+                            粒子数量: <span id="particle-count-value">50</span>
+                        </label>
+                        <input type="range" id="particle-count-slider" min="10" max="200" value="50" step="10">
+                        <label for="particle-size-slider">
+                            粒子大小: <span id="particle-size-value">2</span>
+                        </label>
+                        <input type="range" id="particle-size-slider" min="1" max="10" value="2" step="0.5">
+                        <label for="particle-speed-slider">
+                            粒子速度: <span id="particle-speed-value">1</span>
+                        </label>
+                        <input type="range" id="particle-speed-slider" min="0.5" max="5" value="1" step="0.5">
+                    </div>
+
+                    <div class="control-group">
+                        <label>
+                            <input type="checkbox" id="glow-enable-checkbox">
+                            <span>发光效果</span>
+                        </label>
+                    </div>
+                    <div class="control-group glow-options" id="glow-options" style="display: none; padding-left: 15px;">
+                        <label for="glow-color-picker">发光颜色</label>
+                        <input type="color" id="glow-color-picker" value="#3498db">
+                        <label for="glow-blur-slider">
+                            发光模糊: <span id="glow-blur-value">10</span>
+                        </label>
+                        <input type="range" id="glow-blur-slider" min="0" max="50" value="10" step="1">
+                        <label for="glow-intensity-slider">
+                            发光强度: <span id="glow-intensity-value">0.8</span>
+                        </label>
+                        <input type="range" id="glow-intensity-slider" min="0.1" max="1" value="0.8" step="0.1">
+                        <label for="glow-pulse-slider">
+                            脉冲速度: <span id="glow-pulse-value">0</span>
+                        </label>
+                        <input type="range" id="glow-pulse-slider" min="0" max="2" value="0" step="0.1">
+                    </div>
+
+                    <div class="animation-preview-buttons">
+                        <button id="preview-fadeout-btn" title="预览路径渐隐效果">预览渐隐</button>
+                        <button id="preview-particle-btn" title="预览粒子轨迹效果">预览粒子</button>
+                        <button id="preview-glow-btn" title="预览发光效果">预览发光</button>
+                        <button id="reset-effects-btn" title="重置所有特效">重置特效</button>
+                    </div>
+                </div>
+
+                <div class="custom-input-section">
+                    <h4>📝 自定义数字序列</h4>
+                    <button id="toggle-custom-input-btn" class="touch-target" title="显示/隐藏自定义输入框">
+                        <span>⌨️</span> 自定义输入
+                    </button>
+                    <div id="custom-input-container" class="custom-input-container" style="display: none;">
+                        <textarea id="custom-digits-input" class="custom-input-textarea touch-target"
+                            placeholder="在此输入数字序列，例如：&#10;3.141592653589793&#10;或者：&#10;14159265358979323846"
+                            spellcheck="false"></textarea>
+                        <div class="custom-input-actions">
+                            <button id="custom-digits-file-btn" class="custom-input-file-btn touch-target" title="从文件上传数字">
+                                <span>📂</span> 上传文件
+                            </button>
+                            <input type="file" id="custom-digits-file-input" accept=".txt,.csv,.json" style="display: none;">
+                            <button id="custom-digits-load-btn" class="custom-input-load-btn touch-target" title="从输入加载数字">
+                                <span>📄</span> 加载输入
+                            </button>
+                            <button id="custom-digits-save-btn" class="custom-input-save-btn touch-target" title="保存到本地存储">
+                                <span>💾</span> 保存序列
+                            </button>
+                            <button id="custom-digits-clear-btn" class="custom-input-clear-btn touch-target" title="清空输入">
+                                <span>🗑️</span> 清空
+                            </button>
+                        </div>
+                        <div class="custom-input-saved">
+                            <h4>已保存的序列</h4>
+                            <ul id="custom-input-saved-list" class="custom-input-saved-list"></ul>
+                            <button id="custom-input-refresh-btn" class="custom-input-refresh-btn touch-target">刷新</button>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- 主画布区域 -->
+            <main class="canvas-container">
+                <div class="canvas-wrapper">
+                    <canvas id="visualizer-canvas"></canvas>
+                </div>
+                <div class="comparison-buttons">
+                    <button id="switch-view-btn">切换视图</button>
+                </div>
+                <div class="stats-panel">
+                    <div class="stat-item">
+                        <span class="stat-label">路径长度</span>
+                        <span class="stat-value" id="stat-length">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">最大距离</span>
+                        <span class="stat-value" id="stat-distance">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">回环次数</span>
+                        <span class="stat-value" id="stat-loops">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">当前数字</span>
+                        <span class="stat-value" id="stat-current">-</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">数字熵</span>
+                        <span class="stat-value" id="stat-entropy">-</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">平均转向角</span>
+                        <span class="stat-value" id="stat-avg-turn">-</span>
+                    </div>
+                </div>
+                <div class="distribution-panel">
+                    <h4>数字分布</h4>
+                    <div class="distribution-chart" id="digit-distribution"></div>
+                </div>
+                <div class="distribution-panel">
+                    <h4>角度分布</h4>
+                    <div class="distribution-chart" id="angle-distribution"></div>
+                </div>
+                <div class="comparison-stats">
+                    <h4>比较统计</h4>
+                    <div class="stat-row">
+                        <span>距离差异:</span>
+                        <span id="compare-dist-diff">-</span>
+                    </div>
+                    <div class="stat-row">
+                        <span>端点距离:</span>
+                        <span id="compare-endpoint-dist">-</span>
+                    </div>
+                    <div class="stat-row">
+                        <span>路径相关性:</span>
+                        <span id="compare-correlation">-</span>
+                    </div>
+                </div>
+            </main>
+        </div>
+
+        <!-- 帮助弹窗 -->
+        <div id="help-modal" class="modal">
+            <div class="modal-content">
+                <span class="close-btn touch-target">&times;</span>
+                <h2 class="touch-target">使用说明</h2>
+                <div class="help-content">
+                    <h3 class="touch-target">如何使用</h3>
+                    <ul>
+                        <li class="touch-target">选择数学常数（π, e, √2, φ）</li>
+                        <li class="touch-target">选择映射算法</li>
+                        <li class="touch-target">调整步数和速度</li>
+                        <li class="touch-target">点击"生成路径"开始可视化</li>
+                    </ul>
+
+                    <h3 class="touch-target">映射算法</h3>
+                    <p><strong>FixedAngle:</strong> 固定角度映射，数字 0-9 映射 0°, 36°, 72°, ...</p>
+                    <p><strong>Sector:</strong> 扇形映射，将 360° 分成 10 个扇区。</p>
+                    <p><strong>Random:</strong> 随机映射，相同数字可能产生不同角度。</p>
+                    <p><strong>Circular:</strong> 圆周映射，数字作为圆周角度偏移。</p>
+
+                    <h3 class="touch-target">比较模式</h3>
+                    <p><strong>单视图:</strong> 一次显示一条路径。</p>
+                    <p><strong>并排视图:</strong> 同时显示两条路径，左右排列。</p>
+                    <p><strong>叠加视图:</strong> 将多条路径叠加在同一画布上，便于对比路径pattern。</p>
+
+                    <h3 class="touch-target">撤销/重做</h3>
+                    <p>生成新路径会自动保存到历史记录。您可以使用撤销/重做功能恢复到之前的路径。</p>
+                    <p><strong>快捷键:</strong> Ctrl+Z 撤销，Ctrl+Y 重做</p>
+
+                    <h3 class="touch-target">主题切换</h3>
+                    <p>可在左侧面板的主题下拉框中切换浅色/暗色主题。</p>
+
+                    <h3 class="touch-target">移动端操作</h3>
+                    <p><strong>单指拖拽:</strong> 在画布上拖拽以平移视图</p>
+                    <p><strong>双指缩放:</strong> 双指捏合或张开以缩放视图</p>
+                    <p><strong>三指手势:</strong> 在某些设备上可用</p>
+                    <p><strong>隐藏控制:</strong> 触摸屏幕边缘可显示/隐藏控制面板</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 问号按钮 - 优化触摸目标 -->
+        <button id="help-btn" class="help-btn touch-target">?</button>
+    </div>
+
+    <script type="module" src="src/app.js"></script>
+    <script>
+        // Mobile optimization initialization
+        (function() {
+            // Prevent double-tap zoom on iOS
+            document.addEventListener('dblclick', function(e) {
+                e.preventDefault();
+            }, { passive: false });
+
+            // Prevent zooming via gesture on iOS
+            document.addEventListener('gesturestart', function(e) {
+                e.preventDefault();
+            }, { passive: false });
+
+            // Optimize touch behavior for modern browsers
+            if ('touch-action' in document.documentElement.style) {
+                document.body.style.touchAction = 'manipulation';
+            }
+
+            // Performance monitoring for mobile
+            if (navigator-devicePixelRatio && navigator.devicePixelRatio > 1) {
+                console.log('High-DPI display detected (devicePixelRatio:', navigator.devicePixelRatio, ')');
+            }
+
+            // Check for low-end mobile device
+            const memory = navigator.deviceMemory || 2;
+            if (memory && memory <= 2) {
+                console.log('Low-memory device detected, enabling optimizations');
+                //Would apply additional optimizations here
+            }
+        })();
+    </script>
+</body>
+</html>

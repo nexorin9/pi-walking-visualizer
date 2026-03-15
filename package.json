@@ -1,0 +1,39 @@
+{
+  "name": "pi-walking-visualizer",
+  "version": "1.0.0",
+  "description": "Visualizer for mathematical constants walking patterns (π, e, √2, φ)",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "lint": "eslint src/",
+    "lint:fix": "eslint src/ --fix",
+    "test": "vitest",
+    "test:coverage": "vitest --coverage --reporter=default --reporter=html",
+    "generate": "node data/generate.js",
+    "generate:digits": "node data/generate.js --digits="
+  },
+  "keywords": [
+    "math",
+    "visualization",
+    "pi",
+    "canvas",
+    "animation"
+  ],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "vite": "^5.0.0",
+    "eslint": "^8.0.0",
+    "@eslint/js": "^8.0.0",
+    "globals": "^15.0.0",
+    "vitest": "^1.0.0",
+    "@vitest/coverage-v8": "^1.0.0",
+    "terser": "^5.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yourusername/pi-walking-visualizer.git"
+  }
+}
